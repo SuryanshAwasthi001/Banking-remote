@@ -1,0 +1,36 @@
+# Start with a fresh H2 database. Set id to the value returned by the first POST.
+@base = http://127.0.0.1:8083
+@id = 1
+
+### 201 Created
+POST {{base}}/instruments
+Content-Type: application/json
+
+{"isin":"INE009A01021","name":"Infosys","type":"EQUITY","currency":"INR"}
+
+### 409 Duplicate ISIN
+POST {{base}}/instruments
+Content-Type: application/json
+
+{"isin":"INE009A01021","name":"Duplicate","type":"EQUITY","currency":"INR"}
+
+### 200 Read one
+GET {{base}}/instruments/{{id}}
+
+### 200 Replace the row
+PUT {{base}}/instruments/{{id}}
+Content-Type: application/json
+
+{"isin":"INE009A01021","name":"Infosys Ltd","type":"EQUITY","currency":"INR"}
+
+### 200 Filter
+GET {{base}}/instruments?type=EQUITY
+
+### 200 List
+GET {{base}}/instruments
+
+### 204 Remove
+DELETE {{base}}/instruments/{{id}}
+
+### 404 Confirm deletion
+GET {{base}}/instruments/{{id}}

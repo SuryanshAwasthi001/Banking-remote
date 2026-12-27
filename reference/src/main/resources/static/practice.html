@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" data-app="reference">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Banking API lab</title>
+<style>
+:root{--dark:#122d40;--teal:#086960;--soft:#eef5f3;--line:#d5e1df;--muted:#46606d;--ink:#173143}
+*{box-sizing:border-box}body{background:#f5f7f6;margin:0;color:var(--ink);font:15px/1.48 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{width:min(1120px,94%);margin:auto}header{background:var(--dark);color:white}header .wrap,.bar,.suite,.row,.tabs,.tools{display:flex;align-items:center;gap:12px}
+header .wrap{justify-content:space-between;padding:19px 0}header strong{font-size:19px;letter-spacing:-.6px}#state{display:inline-flex;align-items:center;gap:9px;font-size:13px;color:#ccf0e4}
+#state:before{content:'';width:8px;height:8px;background:#62e3b4;border-radius:50%}.tabs{border-bottom:1px solid var(--line);gap:20px;overflow:auto}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;font-weight:650}button:disabled{cursor:default;opacity:.48}
+button:focus-visible,textarea:focus,input:focus,select:focus{outline:3px solid #5ab6ab;outline-offset:2px}
+.tabs button{padding:17px 4px 14px;white-space:nowrap;color:var(--muted);font-size:14px;border-bottom:3px solid transparent}
+.tabs button[aria-pressed=true]{color:var(--teal);border-bottom-color:var(--teal)}.tabs span{font:12px monospace;margin-right:8px}
+section{margin:23px 0 17px}.suite{justify-content:space-between;gap:8px}h1{font-size:clamp(24px,3vw,33px);line-height:1.17;letter-spacing:-1.2px;margin:0}
+p{margin:9px 0;color:var(--muted);max-width:84ch}.help{display:block;padding:10px 14px;border-left:3px solid var(--teal);background:#e0efeb;color:#18544f;font-size:14px;margin:14px 0}
+[data-app=reference] .help{background:#fbf0dc;color:#7f4e18;border-color:#b77130}
+main{display:grid;grid-template-columns:1.08fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white}
+article{padding:20px 23px;min-width:0}article+article{border-left:1px solid var(--line);display:flex;flex-direction:column}
+.bar{justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}h2{margin:0;font-size:17px}
+.subtle,.small,footer{color:var(--muted);font-size:13px}.subtle{font-weight:600}label{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:5px}
+select,input,textarea{border:1px solid #bdcfce;border-radius:6px;background:white;padding:8px 10px;width:100%}
+select{font-size:14px}pre,code,textarea,.mono{font-family:Consolas,'Liberation Mono',monospace}textarea,pre{font-size:14px;line-height:1.52}
+textarea{resize:vertical;min-height:136px;background:#f8faf9}pre{overflow:auto;flex:1;min-height:210px;max-height:390px;padding:17px;border-radius:6px;background:#10293b;color:#dcefee;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+#path{font-size:14px;overflow-wrap:anywhere}.row{margin:11px 0;flex-wrap:wrap}.row>div{flex:1}#method{font:bold 12px monospace;color:var(--teal);padding:3px 7px;background:var(--soft);border-radius:4px}
+#target{display:flex;gap:10px;align-items:center;margin:15px 0}.tools{margin-top:13px;flex-wrap:wrap;gap:9px}
+.tools button{font-size:14px;padding:9px 15px;border:1px solid var(--line);border-radius:6px}
+#send{background:var(--teal);color:white;border-color:var(--teal)}
+#status{font-size:13px;color:var(--muted)}#status.good{color:#087151}#status.bad{color:#a33f1a}
+#feedback{margin:10px 0 0;font-size:13px}footer{padding:18px 0 24px}kbd{border:1px solid #bac9c6;border-radius:4px;font:12px monospace;padding:1px 5px;background:white}
+[hidden]{display:none!important}@media(max-width:760px){main{display:block}article+article{border-left:0;border-top:1px solid var(--line)}.tabs{gap:12px}.tabs button{font-size:13px}article{padding:16px}.suite{align-items:flex-start}.suite .subtle{white-space:nowrap}#state{font-size:12px}header strong{font-size:17px}}
+</style>
+<header><div class="wrap"><strong>Banking API lab</strong><span id="state"></span></div></header>
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Exercise"></nav>
+<section><div class="suite"><h1 id="title"></h1><span id="time" class="subtle"></span></div><p id="intro"></p>
+<div class="help" id="mode"></div></section>
+<main>
+<article>
+<div class="bar"><h2>Request</h2><span class="small" id="expect"></span></div>
+<label for="step">Sample request</label><select id="step"></select>
+<div id="target"><span id="method"></span><code id="path"></code></div>
+<div class="row"><div id="who"><label for="actor">X-User</label><input id="actor" autocomplete="off" maxlength="40"></div>
+<div id="idbox"><label for="record">Record ID</label><input id="record" inputmode="numeric" placeholder="Create a record first"></div></div>
+<div id="jsonarea"><label for="body">JSON body</label><textarea id="body" rows="6" spellcheck="false"></textarea></div>
+<div class="tools"><button id="send">Send request</button><button id="next">Next step</button><button id="reset">Reset fields</button></div>
+</article>
+<article><div class="bar"><h2>Response</h2><strong id="status" role="status">Waiting for a request</strong></div>
+<pre id="result"></pre><p id="feedback"></p></article>
+</main>
+<footer>In the launcher, type <kbd id="runkey"></kbd> to test your solution, <kbd>R</kbd> to rebuild the starter or <kbd>V</kbd> to see the demo. Press Enter after each key. Restarting clears H2.</footer>
+</div>
+<script>
+'use strict';
+const cases=[{"name": "Instruments", "short": "Instrument master", "check": "InstrumentCheck", "minutes": "35", "intro": "A trading desk needs a catalogue of securities. Build a REST API to register, read, replace and delete an instrument. Let users filter the catalogue by instrument type.", "steps": [{"expect": 201, "title": "Created", "method": "POST", "path": "/instruments", "actor": "", "body": {"isin": "INE009A01021", "name": "Infosys", "type": "EQUITY", "currency": "INR"}}, {"expect": 409, "title": "Duplicate ISIN", "method": "POST", "path": "/instruments", "actor": "", "body": {"isin": "INE009A01021", "name": "Duplicate", "type": "EQUITY", "currency": "INR"}}, {"expect": 200, "title": "Read one", "method": "GET", "path": "/instruments/{id}", "actor": "", "body": null}, {"expect": 200, "title": "Replace the row", "method": "PUT", "path": "/instruments/{id}", "actor": "", "body": {"isin": "INE009A01021", "name": "Infosys Ltd", "type": "EQUITY", "currency": "INR"}}, {"expect": 200, "title": "Filter", "method": "GET", "path": "/instruments?type=EQUITY", "actor": "", "body": null}, {"expect": 200, "title": "List", "method": "GET", "path": "/instruments", "actor": "", "body": null}, {"expect": 204, "title": "Remove", "method": "DELETE", "path": "/instruments/{id}", "actor": "", "body": null}, {"expect": 404, "title": "Confirm deletion", "method": "GET", "path": "/instruments/{id}", "actor": "", "body": null}]}, {"name": "Trade audit", "short": "Trade audit trail", "check": "TradeAuditCheck", "minutes": "50", "intro": "A trader corrects a booked price. Operations must see the old price, new price, actor and time for every change. Keep cancelled trades available for review.", "steps": [{"expect": 201, "title": "Book 100 shares", "method": "POST", "path": "/trades", "actor": "asha", "body": {"symbol": "INFY", "side": "BUY", "quantity": 100, "price": 1500.0}}, {"expect": 200, "title": "Get the current trade", "method": "GET", "path": "/trades/{id}", "actor": "", "body": null}, {"expect": 200, "title": "Amend the price", "method": "PATCH", "path": "/trades/{id}", "actor": "ravi", "body": {"price": 1510.25}}, {"expect": 400, "title": "Reject a zero price", "method": "PATCH", "path": "/trades/{id}", "actor": "ravi", "body": {"price": 0}}, {"expect": 204, "title": "Cancel", "method": "DELETE", "path": "/trades/{id}", "actor": "dev", "body": null}, {"expect": 204, "title": "Repeat safely", "method": "DELETE", "path": "/trades/{id}", "actor": "dev", "body": null}, {"expect": 409, "title": "Reject a late amendment", "method": "PATCH", "path": "/trades/{id}", "actor": "ravi", "body": {"price": 1530}}, {"expect": 200, "title": "Expect exactly CREATE, AMEND, CANCEL", "method": "GET", "path": "/trades/{id}/audit", "actor": "", "body": null}]}, {"name": "Limit approvals", "short": "Counterparty limit approval", "check": "LimitCheck", "minutes": "45", "intro": "An analyst proposes an exposure limit for a counterparty. A different employee must approve or reject it. Build the request workflow and a queue of pending decisions.", "steps": [{"expect": 201, "title": "Submit a limit for a counterparty", "method": "POST", "path": "/limit-requests", "actor": "asha", "body": {"counterparty": "CP-42", "amount": 250000.0}}, {"expect": 200, "title": "List pending requests", "method": "GET", "path": "/limit-requests?status=PENDING", "actor": "", "body": null}, {"expect": 403, "title": "Prevent self-approval", "method": "POST", "path": "/limit-requests/{id}/decision", "actor": "asha", "body": {"decision": "APPROVE"}}, {"expect": 200, "title": "Another reviewer can approve", "method": "POST", "path": "/limit-requests/{id}/decision", "actor": "ravi", "body": {"decision": "APPROVE"}}, {"expect": 409, "title": "A second decision is invalid", "method": "POST", "path": "/limit-requests/{id}/decision", "actor": "dev", "body": {"decision": "REJECT"}}, {"expect": 200, "title": "Verify reviewer and final status", "method": "GET", "path": "/limit-requests/{id}", "actor": "", "body": null}]}, {"name": "Order fills", "short": "Order fills and retries", "check": "OrderCheck", "minutes": "60", "intro": "An order for 100 shares can execute in smaller pieces called fills. The venue sometimes resends an execution. Store each fill once and return the remaining quantity.", "steps": [{"expect": 201, "title": "Open an order", "method": "POST", "path": "/orders", "actor": "", "body": {"symbol": "INFY", "quantity": 100}}, {"expect": 201, "title": "Record 40 units", "method": "POST", "path": "/orders/{id}/fills", "actor": "", "body": {"executionRef": "E1", "quantity": 40}}, {"expect": 409, "title": "Reject 61 when 60 remain", "method": "POST", "path": "/orders/{id}/fills", "actor": "", "body": {"executionRef": "E2", "quantity": 61}}, {"expect": 201, "title": "Complete the order", "method": "POST", "path": "/orders/{id}/fills", "actor": "", "body": {"executionRef": "E2", "quantity": 60}}, {"expect": 200, "title": "Replay safely", "method": "POST", "path": "/orders/{id}/fills", "actor": "", "body": {"executionRef": "E2", "quantity": 60}}, {"expect": 409, "title": "Same reference with a different quantity", "method": "POST", "path": "/orders/{id}/fills", "actor": "", "body": {"executionRef": "E2", "quantity": 55}}, {"expect": 200, "title": "Expect two fills", "method": "GET", "path": "/orders/{id}/fills", "actor": "", "body": null}, {"expect": 200, "title": "Expect zero remaining", "method": "GET", "path": "/orders/{id}", "actor": "", "body": null}]}];
+const starter=document.documentElement.dataset.app==='starter';
+const el=id=>document.getElementById(id);
+let n=1,step,ids=['','','',''],busy=false;
+el('state').textContent=starter?'Starter running':'Reference running';
+el('mode').textContent=starter?'Your starter is running. A 404 is normal until you write the endpoint. For a working demo, type V in the launcher and press Enter.':'This is the worked solution. Run the requests in order. To return to your code, type R in the launcher and press Enter.';
+function idle(){
+ el('result').textContent='Send a request to see the HTTP response.';
+ el('status').textContent='Waiting for a request';
+ el('status').className=''; el('feedback').textContent='';
+}
+function changeCase(i){
+ if(busy)return;
+ n=i;const item=cases[n];el('title').textContent=item.short;el('time').textContent=item.minutes+' min';el('intro').textContent=item.intro;el('runkey').textContent=i+1;
+ Array.from(el('tabs').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ el('step').replaceChildren(...item.steps.map((s,k)=>new Option((k+1)+' / '+item.steps.length+'    '+s.title,k)));
+ el('step').selectedIndex=0;setStep();
+}
+function endpoint(){return step.path.replace('{id}',el('record').value.trim()||'{id}');}
+function setStep(){
+ step=cases[n].steps[el('step').selectedIndex];el('expect').textContent='Expected HTTP '+step.expect;
+ el('method').textContent=step.method;
+ el('record').value=ids[n]; el('idbox').hidden=!step.path.includes('{id}');
+ el('path').textContent=endpoint(); el('actor').value=step.actor;el('who').hidden=!step.actor;
+ el('body').value=step.body?JSON.stringify(step.body,null,2):'';el('jsonarea').hidden=!step.body;
+ el('next').disabled=el('step').selectedIndex===cases[n].steps.length-1;
+ idle();
+}
+cases.forEach((exercise,i)=>{
+ const b=document.createElement('button'),num=document.createElement('span');
+ num.textContent='0'+(i+1);b.append(num,exercise.name);b.onclick=()=>changeCase(i);el('tabs').append(b);
+});
+el('record').oninput=()=>{el('path').textContent=endpoint()};
+el('step').onchange=setStep; el('reset').onclick=setStep;
+el('next').onclick=()=>{el('step').selectedIndex++;setStep()};
+el('send').onclick=async()=>{
+ if(busy)return;
+ const action=step, started=performance.now();
+ let url=endpoint(), config={method:action.method,headers:{},redirect:'error',signal:AbortSignal.timeout(20000)};
+ if(action.path.includes('{id}')){
+  const value=el('record').value.trim();
+  if(!/^[1-9][0-9]*$/.test(value)){el('feedback').textContent='Create a record with the first request or enter a positive numeric ID.';return}
+  ids[n]=value;
+ }
+ if(action.actor)config.headers['X-User']=el('actor').value.trim();
+ if(action.body){config.headers['Content-Type']='application/json';config.body=el('body').value;}
+ const fields=[...document.querySelectorAll('button,select,input,textarea')],enabled=fields.filter(f=>!f.disabled);
+ busy=true;enabled.forEach(f=>f.disabled=true);idle();el('status').textContent='Sending...';
+ try{
+  const res=await fetch(url,config),s=await res.text();let data=null;
+  try{data=JSON.parse(s)}catch{}
+  let good=res.status===action.expect;
+  el('status').className=good?'good':'bad';el('status').textContent='HTTP '+res.status+'  /  '+Math.round(performance.now()-started)+' ms';
+  el('result').textContent=data?JSON.stringify(data,null,2):s||'(Empty response body)';
+  el('feedback').textContent=good?'Status matches the example. Inspect the response before continuing.':'Expected HTTP '+action.expect+'. Check the record ID, your implementation and the request.';
+  if(action.method==='POST'&&!action.path.includes('{id}')&&res.status===201&&data?.id!=null){
+   ids[n]=String(data.id);el('feedback').textContent='Created record '+ids[n]+'. The next steps use this ID automatically.';
+  }
+ }catch(err){el('status').textContent='Request failed';el('status').className='bad';el('result').textContent=String(err);el('feedback').textContent='Check that the launcher is running and that you opened the current local address.'}
+ finally{busy=false;enabled.forEach(f=>f.disabled=false)}
+};
+changeCase(1);
+</script>
+</html>

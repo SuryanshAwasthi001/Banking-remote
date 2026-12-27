@@ -1,0 +1,45 @@
+# Set id to the value returned by the first POST.
+@base = http://127.0.0.1:8083
+@id = 1
+
+### 201 Open an order
+POST {{base}}/orders
+Content-Type: application/json
+
+{"symbol":"INFY","quantity":100}
+
+### 201 Record 40 units
+POST {{base}}/orders/{{id}}/fills
+Content-Type: application/json
+
+{"executionRef":"E1","quantity":40}
+
+### 409 Reject 61 when 60 remain
+POST {{base}}/orders/{{id}}/fills
+Content-Type: application/json
+
+{"executionRef":"E2","quantity":61}
+
+### 201 Complete the order
+POST {{base}}/orders/{{id}}/fills
+Content-Type: application/json
+
+{"executionRef":"E2","quantity":60}
+
+### 200 Replay safely
+POST {{base}}/orders/{{id}}/fills
+Content-Type: application/json
+
+{"executionRef":"E2","quantity":60}
+
+### 409 Same reference with a different quantity
+POST {{base}}/orders/{{id}}/fills
+Content-Type: application/json
+
+{"executionRef":"E2","quantity":55}
+
+### 200 Expect two fills
+GET {{base}}/orders/{{id}}/fills
+
+### 200 Expect zero remaining
+GET {{base}}/orders/{{id}}

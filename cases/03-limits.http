@@ -1,0 +1,37 @@
+# Set id to the value returned by the first POST.
+@base = http://127.0.0.1:8083
+@id = 1
+
+### 201 Submit a limit for a counterparty
+POST {{base}}/limit-requests
+Content-Type: application/json
+X-User: asha
+
+{"counterparty":"CP-42","amount":250000.00}
+
+### 200 List pending requests
+GET {{base}}/limit-requests?status=PENDING
+
+### 403 Prevent self-approval
+POST {{base}}/limit-requests/{{id}}/decision
+Content-Type: application/json
+X-User: asha
+
+{"decision":"APPROVE"}
+
+### 200 Another reviewer can approve
+POST {{base}}/limit-requests/{{id}}/decision
+Content-Type: application/json
+X-User: ravi
+
+{"decision":"APPROVE"}
+
+### 409 A second decision is invalid
+POST {{base}}/limit-requests/{{id}}/decision
+Content-Type: application/json
+X-User: dev
+
+{"decision":"REJECT"}
+
+### 200 Verify reviewer and final status
+GET {{base}}/limit-requests/{{id}}

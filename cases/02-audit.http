@@ -1,0 +1,45 @@
+# Set id to the value returned by the first POST.
+@base = http://127.0.0.1:8083
+@id = 1
+
+### 201 Book 100 shares
+POST {{base}}/trades
+Content-Type: application/json
+X-User: asha
+
+{"symbol":"INFY","side":"BUY","quantity":100,"price":1500.00}
+
+### 200 Get the current trade
+GET {{base}}/trades/{{id}}
+
+### 200 Amend the price
+PATCH {{base}}/trades/{{id}}
+Content-Type: application/json
+X-User: ravi
+
+{"price":1510.25}
+
+### 400 Reject a zero price
+PATCH {{base}}/trades/{{id}}
+Content-Type: application/json
+X-User: ravi
+
+{"price":0}
+
+### 204 Cancel
+DELETE {{base}}/trades/{{id}}
+X-User: dev
+
+### 204 Repeat safely
+DELETE {{base}}/trades/{{id}}
+X-User: dev
+
+### 409 Reject a late amendment
+PATCH {{base}}/trades/{{id}}
+Content-Type: application/json
+X-User: ravi
+
+{"price":1530}
+
+### 200 Expect exactly CREATE, AMEND, CANCEL
+GET {{base}}/trades/{{id}}/audit

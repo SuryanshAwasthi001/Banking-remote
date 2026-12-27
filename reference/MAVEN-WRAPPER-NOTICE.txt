@@ -1,0 +1,3 @@
+The mvnw and mvnw.cmd launch scripts come from Apache Maven Wrapper 3.3.4.
+This product includes software developed at the Apache Software Foundation
+(https://www.apache.org/). See MAVEN-WRAPPER-LICENSE.txt for terms.
